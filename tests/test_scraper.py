@@ -29,7 +29,7 @@ def fake_parse(pdf_path):
     return {
         "ticker": "EDO1236",
         "rate_pct": 5.35,
-        "period_start": "2026-12-01",
+        "sale_start": "2026-12-01",
         "entries": [(0, 0.0), (1, 0.01)],
     }
 

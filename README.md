@@ -45,7 +45,11 @@ już pobrane okresy są pomijane.
 - `GET /status` – stan bazy i śledzonych tickerów
 - `GET /bonds` – lista obligacji z pobranymi okresami
 - `GET /prices/{ticker}?purchase_date=YYYY-MM-DD` – dzienne wyceny
-  (opcjonalnie `date_from` / `date_to`)
+  (opcjonalnie `date_from` / `date_to`). Tabela odsetkowa zakłada zakup
+  w pierwszym dniu sprzedaży serii (1. dzień miesiąca); dla późniejszej
+  daty zakupu cała tabela jest przesuwana o różnicę dni. Pole
+  `sale_start` (dawniej `period_start`) w `/bonds` to właśnie ten
+  pierwszy dzień sprzedaży – taki sam dla każdego okresu odsetkowego.
 - `POST /refresh` – ręczne odświeżenie wszystkich tickerów (w tle)
 - `POST /refresh/{ticker}` – ręczne odświeżenie jednego tickera (w tle)
 

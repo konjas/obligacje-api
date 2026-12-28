@@ -68,9 +68,12 @@ def _calculate_prices(periods_data: list, purchase_date: date) -> list:
     Oblicza dzienne wyceny dla podanej daty zakupu.
 
     Logika:
-    - Każdy okres startuje od 0 odsetek.
-    - Na koniec okresu odsetki są kapitalizowane (dodawane do bazy następnego okresu).
-    - Wzór: cena = baza_okresu + odsetki_bieżącego_okresu
+    - Tabela odsetkowa zakłada zakup w pierwszym dniu sprzedaży serii
+      (1. dzień miesiąca) i podaje odsetki narastająco od zakupu –
+      także w kolejnych okresach, z kapitalizacją już uwzględnioną.
+    - Dla zakupu w późniejszym dniu miesiąca całą tabelę przesuwamy
+      o różnicę dni: data wpisu = purchase_date + day_offset.
+    - Wzór: cena = 100 zł nominału + odsetki z tabeli.
 
     Zwraca listę słowników: {date, price, interest, period, days_held}
     """
@@ -99,7 +102,7 @@ def _calculate_prices(periods_data: list, purchase_date: date) -> list:
                     }
                 )
 
-        # Kapitalizacja: ostatnie odsetki okresu wchodzą do bazy następnego
+        # Kolejny okres zaczyna się dzień po ostatnim dniu poprzedniego
         running_day += len(entries)
 
     return result
@@ -216,6 +219,9 @@ def list_bonds():
                     {
                         "index": p["period_index"],
                         "label": p["period_label"],
+                        # Pierwszy dzień sprzedaży serii (tabela zakłada zakup
+                        # w tym dniu); period_start to dawna nazwa tego pola.
+                        "sale_start": p["period_start_date"],
                         "period_start": p["period_start_date"],
                         "rate_pct": p["rate_pct"],
                         "entries": len(p["entries"]),

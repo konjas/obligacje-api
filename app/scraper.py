@@ -178,7 +178,7 @@ async def scrape_ticker(
             ticker=ticker,
             period_index=period_idx,
             period_label=label,
-            period_start_date=parsed.get("period_start"),
+            period_start_date=parsed.get("sale_start") or parsed.get("period_start"),
             rate_pct=parsed.get("rate_pct"),
             pdf_path=str(pdf_path),
             entries=parsed["entries"],

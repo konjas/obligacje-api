@@ -28,7 +28,8 @@ def parse_interest_pdf(pdf_path: str) -> Optional[dict]:
     {
         "ticker":        "EDO0336",
         "rate_pct":      5.60,
-        "period_start":  "2026-03-01",   # pierwszy dzień sprzedaży
+        "sale_start":    "2026-03-01",   # pierwszy dzień sprzedaży serii
+        "period_start":  "2026-03-01",   # alias sale_start (zgodność wsteczna)
         "entries":       [(0, 0.00), (1, 0.02), ...],  # (day_offset, odsetki PLN)
     }
     lub None w przypadku błędu.
@@ -40,7 +41,7 @@ def parse_interest_pdf(pdf_path: str) -> Optional[dict]:
 
             ticker = _extract_ticker(text)
             rate_pct = _extract_rate(text)
-            period_start = _extract_period_start(text)
+            sale_start = _extract_sale_start(text)
 
             # Próba parsowania strukturalnego, fallback na tekst
             entries = _parse_entries(page, text)
@@ -52,7 +53,8 @@ def parse_interest_pdf(pdf_path: str) -> Optional[dict]:
             return {
                 "ticker": ticker,
                 "rate_pct": rate_pct,
-                "period_start": period_start,
+                "sale_start": sale_start,
+                "period_start": sale_start,
                 "entries": entries,
             }
     except Exception as e:
@@ -76,8 +78,12 @@ def _extract_rate(text: str) -> Optional[float]:
     return float(m.group(1).replace(',', '.')) if m else None
 
 
-def _extract_period_start(text: str) -> Optional[str]:
-    # "NABYTYCH W DNIACH OD 2026-03-01 DO ..."
+def _extract_sale_start(text: str) -> Optional[str]:
+    # Pierwszy dzień sprzedaży serii, np. "NABYTYCH W DNIACH OD 2026-03-01 DO ...".
+    # Tabela odsetkowa zakłada zakup w tym dniu; dla zakupu w późniejszym dniu
+    # miesiąca całą tabelę przesuwa się o różnicę dni (robi to _calculate_prices
+    # na podstawie purchase_date). Ta data jest taka sama dla każdego okresu
+    # odsetkowego danej serii – to NIE jest początek bieżącego okresu.
     m = re.search(r'OD\s+(\d{4}-\d{2}-\d{2})', text)
     return m.group(1) if m else None
 
