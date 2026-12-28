@@ -11,7 +11,6 @@ class AppConfig:
     check_day: int = 1
     check_hour: int = 6
     scraper_timeout: int = 45000
-    headless: bool = True
 
 
 def load_config(path: str = "/config/config.yaml") -> AppConfig:

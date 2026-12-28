@@ -13,7 +13,6 @@ import logging
 import os
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
-from pathlib import Path
 from typing import Optional
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
@@ -22,7 +21,7 @@ from fastapi.responses import JSONResponse
 from .config import load_config
 from .database import Database
 from .scheduler import create_scheduler
-from .scraper import is_matured, parse_ticker_maturity, scrape_all_tickers, scrape_ticker
+from .scraper import is_matured, parse_ticker_maturity, scrape_all_tickers, scrape_one_ticker
 
 # ── Logging ──────────────────────────────────────────────────────────────────
 
@@ -276,20 +275,7 @@ async def _run_scraping_one(ticker: str):
     async with _scraping_lock:
         _scraping_in_progress = True
         try:
-            from playwright.async_api import async_playwright
-
-            async with async_playwright() as p:
-                browser = await p.chromium.launch(
-                    headless=config.headless,
-                    args=["--no-sandbox", "--disable-setuid-sandbox"],
-                )
-                context = await browser.new_context(accept_downloads=True)
-                try:
-                    await scrape_ticker(
-                        ticker, context, db, Path(config.data_dir), config.scraper_timeout
-                    )
-                finally:
-                    await browser.close()
+            await scrape_one_ticker(config, db, ticker)
         except Exception as e:
             logger.error(f"Błąd scrapowania {ticker}: {e}", exc_info=True)
         finally:

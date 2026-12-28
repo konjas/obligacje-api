@@ -29,8 +29,6 @@ tickers:
 check_day: 1
 check_hour: 6
 
-# Timeout Playwright w ms
+# Timeout zapytań HTTP scrapera w ms
 scraper_timeout: 45000
 
-# Uruchom Playwright bez okna (zawsze true w Dockerze)
-headless: true
