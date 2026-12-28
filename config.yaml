@@ -6,7 +6,24 @@
 # Format: PREFIX + YYMM lub MMYY (system automatycznie rozpoznaje format)
 # Przykłady: EDO0336, COI0526, ROD3305
 tickers:
+  - EDO0932
+  - EDO1132
+  - EDO1232
+
   - EDO0233
+  - EDO1233
+
+  - EDO0334
+  - EDO0434
+  - EDO1234
+
+  - EDO0435
+
+  - EDO1236
+
+  - ROD0437
+  - ROD0837
+  - ROD1037
 
 # Dzień miesiąca i godzina automatycznego sprawdzania nowych danych (UTC)
 check_day: 1

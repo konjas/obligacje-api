@@ -1,7 +1,7 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # Zależności systemowe Chromium – instalowane ręcznie (--with-deps nie działa na Debianie trixie)
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt update && apt install -y --no-install-recommends \
         # Core
         ca-certificates wget \
         # Chromium runtime
@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libx11-6 libxcb1 libxext6 libxshmfence1 \
         # Fonts (tylko te faktycznie dostępne w trixie)
         fonts-liberation fonts-noto-color-emoji \
+    && apt autoremove -y \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
